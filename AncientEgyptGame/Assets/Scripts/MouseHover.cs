@@ -25,13 +25,11 @@ public class MouseHover : MonoBehaviour
             if (hoverObject != hitObject)
             {
                 hoverObject = hitObject;
-                Debug.Log("Started hovering: " + hoverObject.name);
                 if (interactText != null)
                     interactText.SetActive(true);
                 
             }
         }else if (hoverObject != null){
-            Debug.Log("Stopped hovering: " + hoverObject.name);
             if (interactText != null)
                 interactText.SetActive(false);
             hoverObject = null;
