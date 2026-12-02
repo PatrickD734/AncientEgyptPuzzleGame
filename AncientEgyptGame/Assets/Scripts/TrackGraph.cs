@@ -10,6 +10,7 @@ public class TrackGraph : MonoBehaviour
     public List<Edge> edges = new List<Edge>();
     private Vector3[] nodePos;
     private List<int>[] connected;
+    private List<int>[] edgesAtNode;
 
 
     // Start is called before the first frame update
@@ -39,6 +40,14 @@ public class TrackGraph : MonoBehaviour
             {
                 if (SharedNode(e, f) >= 0)  connected[e].Add(f);
             }
+        }
+
+        edgesAtNode = new List<int>[nodePos.Length];
+        for (int n = 0; n < nodePos.Length; n++) edgesAtNode[n] = new List<int>();
+        for (int e = 0; e < edges.Count; e++)
+        {
+            edgesAtNode[edges[e].a].Add(e);
+            edgesAtNode[edges[e].b].Add(e);
         }
     }
 
@@ -76,7 +85,7 @@ public class TrackGraph : MonoBehaviour
         for (int i = 0; i < edges.Count; i++)
         {
             float sqr = ClosestOnEdge(i, p, out float s);
-            if (sqr > best)
+            if (sqr < best)
             {
                 best = sqr;
                 bestS = s;
@@ -98,5 +107,16 @@ public class TrackGraph : MonoBehaviour
                     Gizmos.DrawLine(a, b);
             }
         }
+    }
+
+    public List<int> GetEdgesAtNode(int node) => edgesAtNode[node];
+
+    // Flat direction from node a to node b of an edge
+    public Vector3 EdgeDirection(int edge)
+    {
+        Edge e = edges[edge];
+        Vector3 d = nodePos[e.b] - nodePos[e.a];
+        d.y = 0f;
+        return d.normalized;
     }
 }
