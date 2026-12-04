@@ -9,6 +9,13 @@ public class TrackObelisk : MonoBehaviour
     private const float Eps = 0.001f;
     private const float MinAlign = 0.25f;   // how closely a branch must match the push direction
     private Vector3 offset; //obelisk position relative to its point on the track
+    private TrackBlocker self;
+
+    private void Awake()
+    {
+        self = GetComponent<TrackBlocker>();
+        if (self == null) self = gameObject.AddComponent<TrackBlocker>();
+    }
 
     private void Start()
     {
@@ -18,7 +25,7 @@ public class TrackObelisk : MonoBehaviour
     }
 
     // delta: how far the player moved this frame (world space)
-    public void Move(Vector3 delta)
+    public void ApplyMove(Vector3 delta)
     {
         delta.y = 0f;
 
@@ -47,6 +54,48 @@ public class TrackObelisk : MonoBehaviour
         transform.position = track.GetPoint(edge, s) + offset;
     }
 
+    //Tries the full move, then smaller ones if something is in the way
+    public void Move(Vector3 delta)
+    {
+        int startEdge = edge;
+        float startS = s;
+        Vector3 startPos = transform.position;
+
+        for(int attempt = 0; attempt < 6; attempt++)
+        {
+            ApplyMove(delta);
+            if (!IsBlocked(startPos)) return;
+
+            edge = startEdge;
+            s = startS;
+            transform.position = startPos;
+            delta *= 0.5f;
+        }
+    }
+
+    private bool IsBlocked(Vector3 oldPos)
+    {
+        foreach (TrackBlocker other in TrackBlocker.All)
+        {
+            if (other == self) continue;
+
+            float minDist = self.radius + other.radius;
+            float newDist = FlatDistance(transform.position, other.transform.position);
+            if (newDist >= minDist) continue;
+
+            float oldDist = FlatDistance(oldPos, other.transform.position);
+            if (newDist < oldDist) return true;
+;
+        }
+        return false;
+    }
+
+    private static float FlatDistance(Vector3 a, Vector3 b)
+    {
+        a.y = 0f; b.y = 0f;
+        return Vector3.Distance(a, b);
+    }
+
     // Returns the node we're sitting on, or -1 if we're mid-edge
     private int JunctionNode()
     {
@@ -73,5 +122,10 @@ public class TrackObelisk : MonoBehaviour
             if (d > bestDot) { bestDot = d; best = e; }
         }
         return best;
+    }
+
+    public bool IsAtNode(float tolerance)
+    {
+        return s <= tolerance || s >= track.edges[edge].length - tolerance;
     }
 }
