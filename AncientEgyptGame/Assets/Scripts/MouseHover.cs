@@ -1,6 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -10,30 +7,20 @@ public class MouseHover : MonoBehaviour
     public float maxDistance = 5f;
 
     public GameObject interactText;
-    public GameObject hoverObject;
+    [HideInInspector] public GameObject hoverObject;
+    [HideInInspector] public bool hideText;      // set by the interactor while dragging
+
     private void Update()
     {
-        //Getting mouse Position
         Vector2 mousePos = Mouse.current.position.ReadValue();
-        
         Ray ray = Camera.main.ScreenPointToRay(mousePos);
 
         if (Physics.Raycast(ray, out RaycastHit hit, maxDistance, interactableLayer))
-        {
-            GameObject hitObject = hit.collider.gameObject;
-
-            if (hoverObject != hitObject)
-            {
-                hoverObject = hitObject;
-                if (interactText != null)
-                    interactText.SetActive(true);
-                
-            }
-        }else if (hoverObject != null){
-            if (interactText != null)
-                interactText.SetActive(false);
+            hoverObject = hit.collider.gameObject;
+        else
             hoverObject = null;
-            
-        }
+
+        if (interactText != null)
+            interactText.SetActive(hoverObject != null && !hideText);
     }
 }
