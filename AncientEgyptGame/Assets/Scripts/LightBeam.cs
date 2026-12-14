@@ -40,7 +40,7 @@ public class LightBeam : MonoBehaviour
             LightMirror mirror = hit.collider.GetComponent<LightMirror>();
             if (mirror != null)
             {
-                if (!mirror.IsActive)
+                if (!mirror.TryGetReflection(out Vector3 outDir))
                 {
                     // Obelisk isn't on a node: beam passes through it
                     origin = hit.point + dir * 0.01f;
@@ -52,7 +52,7 @@ public class LightBeam : MonoBehaviour
                 points.Add(corner);
 
                 origin = corner;
-                dir = mirror.OutDirection;
+                dir = outDir;
                 continue;
             }
 

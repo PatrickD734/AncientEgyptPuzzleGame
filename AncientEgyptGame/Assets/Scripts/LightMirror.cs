@@ -8,22 +8,19 @@ public class LightMirror : MonoBehaviour
 
     private void Awake() { obelisk = GetComponentInParent<TrackObelisk>(); }
 
-    public bool IsActive => obelisk == null || obelisk.IsAtNode(nodeTolerance);
-
-    // The direction the beam leaves this obelisk: this object's forward (blue arrow)
-    public Vector3 OutDirection
+    // True if the obelisk is on a node that reflects light; gives that node's direction
+    public bool TryGetReflection(out Vector3 direction)
     {
-        get
-        {
-            Vector3 d = transform.forward;
-            d.y = 0f;
-            return d.normalized;
-        }
-    }
+        direction = Vector3.zero;
+        if (obelisk == null) return false;
 
-    private void OnDrawGizmosSelected()
-    {
-        Gizmos.color = Color.yellow;
-        Gizmos.DrawRay(transform.position, OutDirection * 1.5f);
+        int node = obelisk.NodeIndexNear(nodeTolerance);
+        if (node < 0) return false;
+
+        LightNode lightNode = obelisk.track.GetNodeTransform(node).GetComponent<LightNode>();
+        if (lightNode == null) return false;
+
+        direction = lightNode.OutDirection;
+        return true;
     }
 }

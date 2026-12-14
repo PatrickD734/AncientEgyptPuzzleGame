@@ -124,8 +124,12 @@ public class TrackObelisk : MonoBehaviour
         return best;
     }
 
-    public bool IsAtNode(float tolerance)
+    // Index of the node we're sitting on, or -1 if we're mid-edge
+    public int NodeIndexNear(float tolerance)
     {
-        return s <= tolerance || s >= track.edges[edge].length - tolerance;
+        var e = track.edges[edge];
+        if (s <= tolerance) return e.a;
+        if (s >= e.length - tolerance) return e.b;
+        return -1;
     }
 }
