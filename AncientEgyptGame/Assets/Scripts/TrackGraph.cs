@@ -12,6 +12,8 @@ public class TrackGraph : MonoBehaviour
     private List<int>[] connected;
     private List<int>[] edgesAtNode;
 
+    public Transform GetNodeTransform(int node) => transform.GetChild(node);
+
 
     // Start is called before the first frame update
     private void Awake()
@@ -119,4 +121,6 @@ public class TrackGraph : MonoBehaviour
         d.y = 0f;
         return d.normalized;
     }
+
+
 }
