@@ -48,6 +48,7 @@ public class ObeliskDragger : MonoBehaviour
     {
         Debug.Log("Grabbed Obelisk");
         grabbed = o;
+        hover.hideText = true;
         lastPlayerPos = player.position;
         breakDistance = FlatDistance(player.position, o.transform.position) + extraBreakDistance;
 
@@ -60,6 +61,7 @@ public class ObeliskDragger : MonoBehaviour
     private void Release()
     {
         if (grabbed == null) return;
+        hover.hideText = false;
         Debug.Log("Obelisk released");
         foreach (var c in grabbedColliders)
             Physics.IgnoreCollision(playerCollider, c, false);
