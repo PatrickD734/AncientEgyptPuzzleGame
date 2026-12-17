@@ -8,7 +8,7 @@ public class MouseHover : MonoBehaviour
 
     public GameObject interactText;
     [HideInInspector] public GameObject hoverObject;
-    [HideInInspector] public bool hideText;      // set by the interactor while dragging
+    [HideInInspector] public bool hideText;      // set by the obelisk interactor while dragging
 
     private void Update()
     {
@@ -20,7 +20,16 @@ public class MouseHover : MonoBehaviour
         else
             hoverObject = null;
 
+        bool show = hoverObject != null && !hideText && !DialogueUI.Blocking && IsInteractable(hoverObject);
         if (interactText != null)
-            interactText.SetActive(hoverObject != null && !hideText);
+            interactText.SetActive(show);
+    }
+
+    // Locked interactables (like the ankh in its cube) show no prompt.
+    // Anything else on the layer, such as obelisks, behaves as before.
+    private static bool IsInteractable(GameObject obj)
+    {
+        Interactable i = obj.GetComponentInParent<Interactable>();
+        return i == null || i.CanInteract;
     }
 }
