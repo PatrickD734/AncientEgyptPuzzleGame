@@ -15,7 +15,7 @@ public class ObeliskDragger : MonoBehaviour
 
     private void Update()
     {
-        if (Mouse.current.leftButton.wasPressedThisFrame && hover.hoverObject != null)
+        if (Mouse.current.leftButton.wasPressedThisFrame && hover.hoverObject != null && !DialogueUI.Blocking)
         {
             TrackObelisk o = hover.hoverObject.GetComponentInParent<TrackObelisk>();
             if (o != null) Grab(o);
